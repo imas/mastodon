@@ -88,7 +88,7 @@ export const Status: React.FC<StatusProps> = ({
   hidden,
   showActions = true,
   children,
-  withCounters = showStatsInFeed,
+  withCounters = showStatsInFeed ?? true,
   withDismiss,
   onOpen,
   showThread,
@@ -271,7 +271,7 @@ export const Status: React.FC<StatusProps> = ({
           </div>
 
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
-            <footer className={classes.footer}>
+            <footer>
               {showActions && !isQuotedPost && (
                 <StatusActionBar
                   statusId={status.id}
