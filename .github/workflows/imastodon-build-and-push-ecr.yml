@@ -26,16 +26,16 @@ jobs:
       mastodon_digest: ${{ steps.build_mastodon.outputs.digest }}
       streaming_digest: ${{ steps.build_streaming.outputs.digest }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::579532189334:role/mastodon_deployer
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@v2.2.0
 
       - name: Determine image tag
         id: tag
@@ -50,11 +50,11 @@ jobs:
           echo "cache_tag=v${major}.${minor}" >> $GITHUB_OUTPUT
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Build and push mastodon by digest
         id: build_mastodon
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           platforms: linux/amd64
@@ -64,7 +64,7 @@ jobs:
 
       - name: Build and push streaming by digest
         id: build_streaming
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: streaming/Dockerfile
@@ -79,16 +79,16 @@ jobs:
       mastodon_digest: ${{ steps.build_mastodon.outputs.digest }}
       streaming_digest: ${{ steps.build_streaming.outputs.digest }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::579532189334:role/mastodon_deployer
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@v2.2.0
 
       - name: Determine image tag
         id: tag
@@ -98,11 +98,11 @@ jobs:
           echo "cache_tag=v${major}.${minor}" >> $GITHUB_OUTPUT
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Build and push mastodon by digest
         id: build_mastodon
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           platforms: linux/arm64/v8
@@ -112,7 +112,7 @@ jobs:
 
       - name: Build and push streaming by digest
         id: build_streaming
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: streaming/Dockerfile
@@ -128,16 +128,16 @@ jobs:
       - build_arm64
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::579532189334:role/mastodon_deployer
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@v2.2.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Create and push manifests
         env:
