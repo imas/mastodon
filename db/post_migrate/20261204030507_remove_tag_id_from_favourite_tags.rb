@@ -2,7 +2,17 @@
 
 class RemoveTagIdFromFavouriteTags < ActiveRecord::Migration[8.1]
   def up
-    safety_assured { remove_column :favourite_tags, :tag_id }
+    safety_assured do
+      execute <<~SQL.squish
+        UPDATE favourite_tags
+        SET name = tags.name
+        FROM tags
+        WHERE favourite_tags.tag_id = tags.id
+          AND favourite_tags.name IS NULL
+      SQL
+
+      remove_column :favourite_tags, :tag_id
+    end
   end
 
   def down

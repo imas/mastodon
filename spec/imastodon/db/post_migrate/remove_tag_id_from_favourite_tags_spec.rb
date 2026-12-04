@@ -38,11 +38,25 @@ RSpec.describe RemoveTagIdFromFavouriteTags do
       expect(connection.column_exists?(:favourite_tags, :tag_id)).to be false
     end
 
-    it 'name を変えない'
+    it 'name を変えない' do
+      id = insert_favourite_tag(name: 'Imastodon', tag: Fabricate(:tag, name: 'imastodon'))
+
+      migration.up
+
+      expect(FavouriteTag.find(id).name).to eq 'Imastodon'
+    end
   end
 
+  # name への移し替えは rake タスク（imastodon:migrate_favourite_tags）で行う作りだったので、
+  # 本番で流していなければ name が空の行が残っている
   context 'name が空で tag_id だけ入っている行があるとき' do
-    it 'tags の名前で name を埋める'
+    it 'tags の名前で name を埋める' do
+      id = insert_favourite_tag(name: nil, tag: Fabricate(:tag, name: 'imastodon'))
+
+      migration.up
+
+      expect(FavouriteTag.find(id).name).to eq 'imastodon'
+    end
   end
 
   context '埋める名前が、同じアカウント・同じ公開範囲の別の行の name と重なるとき' do
