@@ -60,7 +60,23 @@ RSpec.describe RemoveTagIdFromFavouriteTags do
   end
 
   context '埋める名前が、同じアカウント・同じ公開範囲の別の行の name と重なるとき' do
-    it '重なる側の行を消す'
-    it '重ならない行は残す'
+    let(:tag) { Fabricate(:tag, name: 'imastodon') }
+    let!(:named_id) { insert_favourite_tag(name: 'imastodon') }
+    let!(:unnamed_id) { insert_favourite_tag(name: nil, tag: tag) }
+
+    it '重なる側の行を消す' do
+      migration.up
+
+      expect(FavouriteTag.exists?(unnamed_id)).to be false
+    end
+
+    it '重ならない行は残す' do
+      other_visibility_id = insert_favourite_tag(name: nil, tag: Fabricate(:tag, name: 'shinycolors'), visibility: 1)
+
+      migration.up
+
+      expect(FavouriteTag.find(named_id).name).to eq 'imastodon'
+      expect(FavouriteTag.find(other_visibility_id).name).to eq 'shinycolors'
+    end
   end
 end
