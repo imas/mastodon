@@ -11,14 +11,14 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  account_id :bigint(8)        not null
-#  tag_id     :bigint(8)
 #
 
 class FavouriteTag < ApplicationRecord
+  self.ignored_columns += %w(tag_id)
+
   enum :visibility, { public: 0, unlisted: 1, private: 2, direct: 3 }, suffix: :visibility
 
   belongs_to :account, optional: false
-  belongs_to :tag, optional: true
 
   validates :name, format: { with: Tag::HASHTAG_NAME_RE }, uniqueness: { scope: [:account, :visibility] }
   validates :visibility, presence: true
@@ -32,11 +32,5 @@ class FavouriteTag < ApplicationRecord
       name: name,
       visibility: visibility,
     }
-  end
-
-  def migrate_tag_name!
-    return if name.present?
-
-    update!(name: tag&.name)
   end
 end
