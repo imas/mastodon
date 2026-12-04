@@ -28,8 +28,10 @@ RSpec.describe 'ナビゲーション', :js, type: :system do
       visit '/home'
       wait_for_react
 
-      # マルチカラムでは upstream が /deck 配下のホームへ寄せる
-      expect(page).to have_current_path('/deck/home')
+      # マルチカラムでは upstream が /deck の起点へ寄せ、ホームはピン留めした列として並ぶ
+      expect(page).to have_current_path('/deck/')
+      expect(page).to have_css('header', text: /\AHome$/)
+      expect(page).to have_text('Posts and other pages will open in this column.')
     end
   end
 end
