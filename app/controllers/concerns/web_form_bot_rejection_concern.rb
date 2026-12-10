@@ -13,6 +13,8 @@ module WebFormBotRejectionConcern
     reason = sign_up_params.dig(:invite_request_attributes, :text)
     return unless BOT_USERNAME_REGEX.match?(username.to_s) && reason == BOT_REASON
 
+    Rails.logger.info("Rejected web form bot sign-up: username=#{username} ip=#{request.remote_ip}")
+
     session[:rejected_bot_email] = sign_up_params[:email]
     redirect_to auth_setup_path
   end

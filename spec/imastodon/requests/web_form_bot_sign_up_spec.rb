@@ -39,7 +39,15 @@ RSpec.describe 'Web form bot sign-up (imastodon)', type: :request do
         expect(response.parsed_body.at('p.lead strong').text).to eq('bot@example.com')
       end
 
-      it 'logs the username and IP of the rejected bot'
+      it 'logs the username and IP of the rejected bot' do
+        allow(Rails.logger).to receive(:info)
+
+        subject
+
+        expect(Rails.logger)
+          .to have_received(:info)
+          .with("Rejected web form bot sign-up: username=#{bot_username} ip=127.0.0.1")
+      end
     end
 
     context 'when only the username matches' do
