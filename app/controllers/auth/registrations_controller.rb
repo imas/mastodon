@@ -4,12 +4,14 @@ class Auth::RegistrationsController < Devise::RegistrationsController
   include ReauthConcern
   include RegistrationHelper
   include Auth::RegistrationSpamConcern
+  include WebFormBotRejectionConcern
 
   layout :determine_layout
 
   before_action :set_invite, only: [:new, :create]
   before_action :check_enabled_registrations, only: [:new, :create]
   before_action :configure_sign_up_params, only: [:create]
+  before_action :reject_web_form_bot, only: [:create]
   before_action :set_sessions, only: [:edit, :update]
   before_action :set_strikes, only: [:edit, :update]
   before_action :require_not_suspended!, only: [:update]

@@ -3,9 +3,32 @@
 require 'rails_helper'
 
 RSpec.describe 'Web form bot sign-up (imastodon)', type: :request do
+  let(:bot_username) { 'msface9cdb3fa5f0dc' }
+  let(:bot_reason) { 'I would like to join this community and follow interesting people.' }
+
+  before { Setting.registrations_mode = 'approved' }
+
+  def sign_up(username:, reason:, email: 'bot@example.com')
+    post '/auth', params: { user: { account_attributes: { username: username }, invite_request_attributes: { text: reason }, email: email, password: '12345678', password_confirmation: '12345678', agreement: '1' } }
+  end
+
   describe 'POST /auth' do
+    subject { sign_up(username: username, reason: reason) }
+
     context 'when the username is ms + 16 hex digits and the reason is the bot text' do
-      it 'redirects to the setup page without creating an account or sending an e-mail'
+      let(:username) { bot_username }
+      let(:reason) { bot_reason }
+
+      it 'redirects to the setup page without creating an account or sending an e-mail' do
+        emails = capture_emails do
+          expect { subject }
+            .to not_change(User, :count)
+            .and not_change(Account, :count)
+        end
+
+        expect(emails).to be_empty
+        expect(response).to redirect_to(auth_setup_path)
+      end
 
       it 'shows the same setup page as a real sign-up'
 
@@ -13,15 +36,39 @@ RSpec.describe 'Web form bot sign-up (imastodon)', type: :request do
     end
 
     context 'when only the username matches' do
-      it 'creates an account with the bot-like username'
+      let(:username) { bot_username }
+      let(:reason) { 'アイマスが好きです' }
+
+      it 'creates an account with the bot-like username' do
+        expect { subject }
+          .to change(User, :count).by(1)
+
+        expect(Account.find_local(bot_username)).to be_present
+      end
     end
 
     context 'when only the reason matches' do
-      it 'creates an account with the bot reason'
+      let(:username) { 'fuyuko' }
+      let(:reason) { bot_reason }
+
+      it 'creates an account with the bot reason' do
+        expect { subject }
+          .to change(User, :count).by(1)
+
+        expect(Account.find_local('fuyuko')).to be_present
+      end
     end
 
     context 'when the hex part of the username is not 16 digits' do
-      it 'creates an account with the 17-digit username'
+      let(:username) { "#{bot_username}0" }
+      let(:reason) { bot_reason }
+
+      it 'creates an account with the 17-digit username' do
+        expect { subject }
+          .to change(User, :count).by(1)
+
+        expect(Account.find_local("#{bot_username}0")).to be_present
+      end
     end
 
     context 'when a real sign-up follows a rejected one in the same session' do
