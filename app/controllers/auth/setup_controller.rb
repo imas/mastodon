@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 class Auth::SetupController < ApplicationController
+  include WebFormBotRejectionConcern
+
   layout 'auth'
 
+  before_action :show_dummy_setup, only: :show
   before_action :authenticate_user!
   before_action :require_unconfirmed_or_pending!
   before_action :set_user
