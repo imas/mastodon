@@ -13,6 +13,15 @@ module WebFormBotRejectionConcern
     reason = sign_up_params.dig(:invite_request_attributes, :text)
     return unless BOT_USERNAME_REGEX.match?(username.to_s) && reason == BOT_REASON
 
+    session[:rejected_bot_email] = sign_up_params[:email]
     redirect_to auth_setup_path
+  end
+
+  # 本物の登録ではログイン済みになって確認メールの案内が出るので、保存しない User で同じ画面を出す
+  def show_dummy_setup
+    return if user_signed_in? || session[:rejected_bot_email].blank?
+
+    @user = User.new(email: session[:rejected_bot_email])
+    render :show
   end
 end
