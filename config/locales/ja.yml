@@ -618,7 +618,7 @@ ja:
           cannot_be_enabled: 技術提供者がこのサーバーでこの機能を有効にしていません。
           description: この機能を使うと、指定したアカウントがプロフィールにウィジェットを追加でき、Mastodonアカウントを持たない訪問者もそのアカウントの投稿をメールで受け取れるようになります。
           get_started: 始める
-        lead: このサーバーの特定のアカウントの投稿を、訪問者がメールで受け取れるようにします。
+        lead: このサーバー上の指定されたアカウントの投稿を、訪問者がメールで受け取れるようにします。
         title: メールニュースレター
       purged_msg: すべてのメール購読データを消去しています。
       roles:
@@ -1035,8 +1035,8 @@ ja:
         administrator_description: この権限を持つユーザーはすべての権限をバイパスします
         delete_user_data: ユーザーデータの削除
         delete_user_data_description: ユーザーは、遅滞なく他のユーザーのデータを削除することができます
-        invite_bypass_approval: 審査なしでユーザーを招待
-        invite_bypass_approval_description: このユーザーに招待された人が、モデレーターの承認を経ずに登録できるようにします
+        invite_bypass_approval: 招待したユーザーの登録承認を省略する
+        invite_bypass_approval_description: この権限を持つユーザーに招待された人は、モデレーターの承認を待たずに登録できます
         invite_users: ユーザーを招待
         invite_users_description: ユーザーが新しい人を招待できるようにします
         manage_announcements: お知らせの管理
@@ -1125,7 +1125,7 @@ ja:
           error:
             title: Elasticsearch の設定の確認中にエラーが発生しました
           ok:
-            title: Elasticsearch の設定に問題はありません
+            title: Elasticsearchは問題なく設定されています
           pending:
             lead:
               analysis_index_mismatch_html: Elasticsearch インデックスアナライザの設定が古くなっています。<code>tootctl search deploy --only-mapping --only=%{mismatched_specifications_indexes_str}</code> を実行してください
@@ -1162,7 +1162,7 @@ ja:
           ok:
             title: サーバーのルールは設定済みです
           pending:
-            lead_html: サーバーのルールが公開されていません。明確なルールはモデレーションの助けとなり、ユーザーが守るべきことを示します
+            lead_html: サーバーのルールが設定されていません。分かりやすいルールを設定することで、モデレーションの助けとなり、ユーザーとして期待されることを明確にすることができます
             title: サーバーのルールを設定してください
           running:
             title: サーバーがルールを確認しています
@@ -1172,7 +1172,7 @@ ja:
           error:
             title: Sidekiq の設定の確認中にエラーが発生しました
           ok:
-            title: Sidekiq の設定に問題はありません
+            title: Sidekiqは問題なく設定されています
           pending:
             lead_html: "%{missing_queues_str} キューに対応する Sidekiq プロセスがありません"
             title: Sidekiq の設定を確認してください
@@ -1204,7 +1204,7 @@ ja:
         label: 元に戻す
       setup:
         label: 設定する
-      title: サーバーの状態
+      title: サーバー診断
     settings:
       about:
         manage_rules: サーバーのルールを管理
@@ -1229,7 +1229,7 @@ ja:
         title: コンテンツの保持
       crawlers:
         preamble: 検索エンジンのクローラーなどの (行儀のよい) ボットが Mastodon サーバーとどのようにやり取りできるかを管理します。悪意のあるボットはこれらの設定を無視する可能性があるため、ネットワークレベルでブロックする必要があります。
-        title: クローラーの制御
+        title: クローラー設定
       default_noindex:
         desc_html: この設定を自分で変更していない全ユーザーに影響します
         title: デフォルトで検索エンジンによるインデックスを拒否する
@@ -1249,14 +1249,14 @@ ja:
         directory: サーバーディレクトリ
         opt_in_server_directory:
           description: https://joinmastodon.org/servers で紹介されているようなサーバーディレクトリに、このサーバーを掲載できるようにします。
-          title: サーバーディレクトリへの掲載に参加する
+          title: サーバーディレクトリへの掲載を許可する
         opt_in_server_recommendation:
           description: 公式 Mastodon クライアントなどのアプリで、新規登録時にこのサーバーをおすすめできるようにします。
-          title: サーバーのおすすめに参加する
+          title: おすすめサーバーの候補に含める
         preamble: サーバーの情報を他のサービスとどの程度共有するか、サーバーをどの程度見つけやすくするかを管理します。
         privacy: プライバシー
-        publish_statistics: 統計情報を公開する
-        title: 外部への公開
+        publish_statistics: 統計情報の公開
+        title: 外部公開
       feed_access:
         modes:
           authenticated: ログイン済みユーザーのみ
@@ -1285,15 +1285,15 @@ ja:
         warning_hint: モデレーションチームがスパムや悪意のある登録を迅速に処理できる自信がない限り、サインアップを承認制にすることをお勧めします。
       security:
         authorized_fetch: 連合サーバーによる署名なしでの情報取得を拒否する
-        authorized_fetch_hint: リモートサーバーがこのサーバーからコンテンツを取得するときに、どのような場合に認証を必須にするかを設定します。
+        authorized_fetch_hint: 外部サーバーがこのサーバーからコンテンツを取得する際に、どの条件で認証を求めるかを設定します。
         authorized_fetch_hints:
           actors: プロフィールに認証を必須にすると、ローカルの各アカウントをどのサーバーが把握したことがあるかを追跡できるようになり、アカウント削除をサーバーに通知するときの不要なリクエストを大幅に減らせます。その代わり、この追跡のためと、これらのリクエストへの応答をリバースプロキシでキャッシュできなくなるため、プロフィールを配信するときのパフォーマンスがわずかに低下します。また、一部の連合サービスとの互換性に問題が生じる可能性があります。
           all: プロフィールに認証を必須にする場合の利点と欠点に加え、連合サーバーに無条件で認証を必須にすると、ユーザー単位とサーバー単位の両方のブロックをより厳格に適用できますが、ほとんどのリクエストがキャッシュできなくなります。また、返信の転送が無効になるため、返信が届く範囲も狭くなります。
           none: どうしても必要な場合にだけ認証を必須にすると、リバースプロキシがより多くのリクエストをキャッシュできます。このオプションは将来削除される可能性があります。他のオプションで問題が起きる場合にのみ使用してください。
         authorized_fetch_modes:
-          actors: プロフィールと非公開コンテンツに必須
-          all: すべてのリクエストに必須
-          none: 非公開コンテンツのみに必須
+          actors: プロフィールと非公開コンテンツの取得時
+          all: すべてのリクエストで
+          none: 非公開コンテンツの取得時のみ
         authorized_fetch_overridden_hint: この設定は環境変数で指定されているため、ここでは変更できません。
         federation_authentication: 連合に署名を必須にする
       title: サーバー設定
@@ -2489,14 +2489,14 @@ ja:
     review_link: 利用規約を確認する
     title: "%{domain} の利用規約が変更されています"
   themes:
-    default: Mastodon
-    idolmaster: アイドルマスター (ピンク・ライト推奨)
     765pro-allstars: 765PRO ALLSTARS (レッド・ダーク推奨)
     cinderella: シンデレラガールズ (ブルー・ダーク推奨)
-    millionlive: ミリオンライブ！ (イエロー・ライト推奨)
-    sidem: SideM (グリーン・ダーク推奨)
-    shinycolors: シャイニーカラーズ (スカイブルー・ライト推奨)
+    default: Mastodon
     gakumas: 学園アイドルマスター (オレンジ・ライト推奨)
+    idolmaster: アイドルマスター (ピンク・ライト推奨)
+    millionlive: ミリオンライブ！ (イエロー・ライト推奨)
+    shinycolors: シャイニーカラーズ (スカイブルー・ライト推奨)
+    sidem: SideM (グリーン・ダーク推奨)
     va-liv: ヴイアライヴ (シルバー・ダーク推奨)
   time:
     formats:
