@@ -30,7 +30,14 @@ RSpec.describe 'Web form bot sign-up (imastodon)', type: :request do
         expect(response).to redirect_to(auth_setup_path)
       end
 
-      it 'shows the same setup page as a real sign-up'
+      it 'shows the same setup page as a real sign-up' do
+        subject
+        get auth_setup_path
+
+        expect(response).to have_http_status(200)
+        expect(response.parsed_body.at('h1.title').text).to eq(I18n.t('auth.setup.title'))
+        expect(response.parsed_body.at('p.lead strong').text).to eq('bot@example.com')
+      end
 
       it 'logs the username and IP of the rejected bot'
     end
@@ -72,7 +79,13 @@ RSpec.describe 'Web form bot sign-up (imastodon)', type: :request do
     end
 
     context 'when a real sign-up follows a rejected one in the same session' do
-      it 'shows the setup page of the real user'
+      it 'shows the setup page of the real user' do
+        sign_up(username: bot_username, reason: bot_reason)
+        sign_up(username: 'fuyuko', reason: 'アイマスが好きです', email: 'fuyuko@example.com')
+        get auth_setup_path
+
+        expect(response.parsed_body.at('p.lead strong').text).to eq('fuyuko@example.com')
+      end
     end
   end
 end
