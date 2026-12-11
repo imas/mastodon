@@ -75,6 +75,12 @@
   .footer & {
     justify-content: space-between;
   }
+
+  // imastodon: お気に入りタグボタンと並べるため、公開範囲を flexGrowWrap で包んでいる。
+  // 包むと注意書きが自分では伸びず min-content の幅に縮むので、ここで残り幅まで伸ばす
+  > .toolbarMessage {
+    flex-grow: 1;
+  }
 }
 
 .toolbarMessage {

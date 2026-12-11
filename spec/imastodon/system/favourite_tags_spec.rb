@@ -88,6 +88,18 @@ RSpec.describe 'お気に入りタグ', :js, type: :system do
       end
     end
 
+    it 'メッセージに切り替えても、お気に入りタグボタンの横の注意書きが細切れに折り返されない' do
+      find('form[role="dialog"] button[aria-haspopup="menu"]', text: frontend_translations('privacy.public.short')).click
+      find('[role="menuitem"]', text: frontend_translations('compose.post.to_message')).click
+      hint = find('form[role="dialog"]', text: frontend_translations('compose.privacy.direct.hint'))
+        .find(:xpath, ".//*[normalize-space(text())=#{frontend_translations('compose.privacy.direct.hint').inspect}]")
+
+      lines = page.evaluate_script(<<~JS, hint)
+        ((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))(arguments[0])
+      JS
+      expect(lines).to be <= 2
+    end
+
     context 'お気に入りタグが1件も無い場合' do
       it '登録されていない旨と、登録画面へのリンクが出る' do
         FavouriteTag.where(account: bob.account).destroy_all
