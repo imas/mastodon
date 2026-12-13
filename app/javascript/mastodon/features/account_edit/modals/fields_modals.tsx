@@ -27,8 +27,8 @@ import {
 import { isUrlWithoutProtocol } from '@/mastodon/utils/checks';
 
 import { ConfirmationModal } from '../../ui/components/confirmation_modals';
-import type { DialogModalProps } from '../../ui/components/dialog_modal';
 import { DialogModal } from '../../ui/components/dialog_modal';
+import type { DialogModalProps } from '../../ui/components/dialog_modal';
 
 import classes from './styles.module.scss';
 
@@ -154,7 +154,7 @@ export const EditFieldModal = forwardRef<
 
       if (value.length > RECOMMENDED_LIMIT) {
         return {
-          variant: 'error',
+          variant: 'info',
           message: intl.formatMessage(messages.warningLength),
         };
       }
@@ -165,14 +165,14 @@ export const EditFieldModal = forwardRef<
       );
       if (hasLink && hasEmoji) {
         return {
-          variant: 'error',
+          variant: 'info',
           message: intl.formatMessage(messages.warningUrlEmoji),
         };
       }
 
       if (isUrlWithoutProtocol(value)) {
         return {
-          variant: 'error',
+          variant: 'info',
           message: intl.formatMessage(messages.warningUrlProtocol, {
             protocol: 'https://',
           }),
