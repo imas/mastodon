@@ -531,13 +531,6 @@ body > [data-popover-placement] {
   color: var(--color-text-secondary);
 }
 
-.notification__relative_time {
-  color: var(--color-text-tertiary);
-  float: right;
-  font-size: 14px;
-  padding-bottom: 1px;
-}
-
 .status__visibility-icon {
   padding: 0 4px;
 
@@ -841,10 +834,33 @@ body > [data-popover-placement] {
     }
   }
 
-  &__avatar-wrapper .account__avatar {
-    @container (width < 360px) {
-      width: 35px !important;
-      height: 35px !important;
+  &__avatar-wrapper {
+    position: relative;
+
+    .account__avatar {
+      @container (width < 360px) {
+        width: 35px !important;
+        height: 35px !important;
+      }
+    }
+  }
+
+  &__avatar-badge {
+    position: absolute;
+    top: 0;
+    inset-inline-end: calc(-1 * var(--space-1));
+    padding: var(--space-1);
+    z-index: 2;
+    background-color: var(--color-bg-primary);
+    border-radius: var(--radius-round);
+    border: var(--border-default);
+
+    // Increase specificity to override .admin-wrapper .icon styles
+    .icon.icon {
+      display: block;
+      width: 14px;
+      height: 14px;
+      margin: 0;
     }
   }
 
@@ -1204,10 +1220,6 @@ a.account__display-name {
   color: var(--color-text-favourite-highlight);
 }
 
-.icon-button.bookmark-icon.active {
-  color: var(--color-text-bookmark-highlight);
-}
-
 .no-reduce-motion .icon-button.star-icon {
   &.activate {
     & > .icon {
@@ -1347,11 +1359,6 @@ a.account__display-name {
   display: inline-block;
 }
 
-.dropdown__content {
-  display: none;
-  position: absolute;
-}
-
 .dropdown-menu__separator {
   border-bottom: 1px solid var(--color-border-primary);
   margin: 5px 0;
@@ -1366,32 +1373,6 @@ a.account__display-name {
   border-radius: 4px;
   box-shadow: var(--dropdown-shadow);
   z-index: 9999;
-
-  &__text-button {
-    display: inline-flex;
-    align-items: center;
-    color: inherit;
-    background: transparent;
-    border: 0;
-    margin: 0;
-    padding: 0;
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-
-    &:focus-visible {
-      outline: 1px dotted;
-    }
-
-    &:hover {
-      text-decoration: underline;
-    }
-
-    .icon {
-      width: 15px;
-      height: 15px;
-    }
-  }
 
   &__container {
     &__header {
@@ -1523,19 +1504,6 @@ a.account__display-name {
 
   strong {
     font-weight: 600;
-  }
-}
-
-.tabs-bar__wrapper {
-  background: var(--color-bg-primary);
-  backdrop-filter: $backdrop-blur-filter;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  border-top: 0;
-
-  @media screen and (min-width: $no-gap-breakpoint) {
-    border-top: 10px solid var(--color-bg-primary);
   }
 }
 
@@ -2019,11 +1987,6 @@ a.account__display-name {
     outline: var(--outline-focus-default);
     outline-offset: -2px;
     background: var(--color-bg-brand-softest);
-  }
-
-  &--logo {
-    padding: 10px;
-    padding-inline-start: 14px;
   }
 }
 
@@ -3241,6 +3204,10 @@ a.status-card {
             --hover-icon-color: inherit;
             --hover-bg-color: var(--color-bg-brand-base-hover);
           }
+
+          mark {
+            color: inherit;
+          }
         }
 
         mark {
@@ -3311,12 +3278,6 @@ a.status-card {
   & > div:last-child .status {
     border-bottom: 0;
   }
-}
-
-.search-results__info {
-  padding: 20px;
-  color: var(--color-text-secondary);
-  text-align: center;
 }
 
 .modal-root {
@@ -3530,14 +3491,6 @@ a.status-card {
         --hover-bg-color: var(--color-bg-brand-soft);
       }
 
-      &.star-icon.active {
-        --default-icon-color: var(--color-text-favourite-highlight);
-        --hover-icon-color: var(--color-text-favourite-highlight);
-        --hover-bg-color: rgb(
-          from var(--color-text-favourite-highlight) r g b / 10%
-        );
-      }
-
       &.disabled {
         --default-icon-color: var(--color-text-on-media);
         --default-bg-color: transparent;
@@ -3545,6 +3498,11 @@ a.status-card {
         cursor: default;
         opacity: 0.4;
       }
+    }
+
+    .boost-button {
+      --fg: var(--color-text-on-media);
+      --bg-hover: rgb(from var(--color-text-on-media) r g b / 10%);
     }
   }
 }
@@ -4303,10 +4261,10 @@ a.status-card {
 
 .media-gallery__item__badges {
   position: absolute;
-  bottom: 8px;
-  inset-inline-end: 8px;
+  bottom: var(--space-2);
+  inset-inline-end: var(--space-2);
   display: flex;
-  gap: 2px;
+  gap: var(--space-half);
   pointer-events: none;
 }
 
@@ -5559,15 +5517,6 @@ noscript {
     cursor: pointer;
   }
 
-  &__unread {
-    display: inline-block;
-    background: var(--color-text-brand);
-    border-radius: 50%;
-    width: 0.625rem;
-    height: 0.625rem;
-    margin: -0.1ex 0.15em 0.1ex;
-  }
-
   &__content {
     flex: 1 1 auto;
     padding: 10px 5px;
@@ -5669,10 +5618,6 @@ noscript {
 
 .layout-multiple-columns .announcements__mastodon {
   display: none;
-}
-
-.layout-multiple-columns .announcements__container {
-  width: 100%;
 }
 
 .reactions-bar {
@@ -6028,10 +5973,6 @@ noscript {
       top: 0;
       inset-inline-start: 0;
       z-index: 0;
-
-      &--hidden {
-        display: none;
-      }
     }
   }
 
@@ -7711,7 +7652,7 @@ noscript {
     flex: 1 1 auto;
     font-size: 16px;
     line-height: 24px;
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
     text-decoration: none;
 
     &:is(a):hover,
@@ -7732,7 +7673,7 @@ noscript {
       color: inherit;
 
       &::placeholder {
-        color: var(--color-text-secondary);
+        color: var(--color-text-tertiary);
         opacity: 1;
       }
 
