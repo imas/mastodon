@@ -94,7 +94,7 @@ gem 'tty-prompt', '~> 0.23', require: false
 gem 'tzinfo-data', '~> 1.2023'
 gem 'uts58', '~> 0.2.6'
 gem 'webauthn', '~> 3.0'
-gem 'webpush', github: 'mastodon/webpush', ref: '9631ac63045cfabddacc69fc06e919b4c13eb913'
+gem 'webpush', github: 'mastodon/webpush', ref: '9810fb5877495d4f999aac3d4e4cb15c14ca9bff'
 
 gem 'json', '< 3'
 gem 'json-canonicalization', '~> 1.0'
@@ -104,7 +104,7 @@ gem 'rdf-normalize', '~> 0.5'
 
 gem 'prometheus_exporter', '~> 2.2', require: false
 
-gem 'opentelemetry-api', '~> 1.11.0'
+gem 'opentelemetry-api', '~> 1.12.0'
 
 group :opentelemetry do
   gem 'opentelemetry-exporter-otlp', '~> 0.37.0', require: false
@@ -113,7 +113,7 @@ group :opentelemetry do
   gem 'opentelemetry-instrumentation-concurrent_ruby', '~> 0.25.0', require: false
   gem 'opentelemetry-instrumentation-excon', '~> 0.29.0', require: false
   gem 'opentelemetry-instrumentation-faraday', '~> 0.33.0', require: false
-  gem 'opentelemetry-instrumentation-http', '~> 0.30.0', require: false
+  gem 'opentelemetry-instrumentation-http', '~> 0.31.0', require: false
   gem 'opentelemetry-instrumentation-http_client', '~> 0.29.0', require: false
   gem 'opentelemetry-instrumentation-net_http', '~> 0.30.0', require: false
   gem 'opentelemetry-instrumentation-pg', '~> 0.37.0', require: false
@@ -159,7 +159,7 @@ group :test do
   gem 'simplecov-lcov', '~> 0.8', require: false
 
   # Stub web requests for specs
-  gem 'webmock', '~> 3.18'
+  gem 'webmock', '~> 5.0'
 
   # Websocket driver for testing integration between rails/sidekiq and streaming
   gem 'websocket-driver', '~> 0.8', require: false

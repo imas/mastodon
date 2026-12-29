@@ -328,11 +328,6 @@ interface StatusIcon {
 const iconMessages = defineMessages({
   reply: { id: 'status.reply', defaultMessage: 'Reply' },
   replyAll: { id: 'status.replyAll', defaultMessage: 'Reply to thread' },
-  favourite: { id: 'status.favourite', defaultMessage: 'Favorite' },
-  removeFavourite: {
-    id: 'status.remove_favourite',
-    defaultMessage: 'Remove from favorites',
-  },
   like: { id: 'status.like', defaultMessage: 'Like' },
   removeLike: {
     id: 'status.unlike',
@@ -582,7 +577,7 @@ const menuMessages = defineMessages({
   },
   block: { id: 'account.block', defaultMessage: 'Block @{name}' },
   share: { id: 'status.share', defaultMessage: 'Share' },
-  open: { id: 'status.open', defaultMessage: 'Expand this status' },
+  open: { id: 'status.open', defaultMessage: 'Expand this post' },
   report: { id: 'status.report', defaultMessage: 'Report @{name}' },
   muteConversation: {
     id: 'status.mute_conversation',

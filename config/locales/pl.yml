@@ -248,6 +248,7 @@ pl:
         destroy_account: Usuń dane konta
         destroy_announcement: Usuń ogłoszenie
         destroy_canonical_email_block: Usuń blokadę e-mail
+        destroy_collection: Usunąć Kolekcję
         destroy_custom_emoji: Usuń niestandardowe emoji
         destroy_domain_allow: Usuń zezwolenie dla domeny
         destroy_domain_block: Usuń blokadę domeny
@@ -262,9 +263,11 @@ pl:
         disable_2fa_user: Wyłącz 2FA
         disable_custom_emoji: Wyłącz niestandardowe emoji
         disable_relay: Wyłącz przekaźnik
+        disable_sign_in_token_user: Wyłącz autoryzację tokenu e-mail
         disable_user: Wyłącz użytkownika
         enable_custom_emoji: Włącz niestandardowe emoji
         enable_relay: Włącz przekaźnik
+        enable_sign_in_token_user: Włącz autoryzację tokenu e-mail
         enable_user: Włącz użytkownika
         memorialize_account: Upamiętnij konto
         promote_user: Podnieś uprawnienia
@@ -272,6 +275,7 @@ pl:
         reject_appeal: Odrzuć odwołanie
         reject_user: Odrzuć użytkownika
         remove_avatar_user: Usuń awatar
+        remove_header_user: Usuń nagłówek
         reopen_report: Otwórz zgłoszenie ponownie
         resend_user: Wyślij ponownie e-mail potwierdzający
         reset_password_user: Resetuj hasło
@@ -285,6 +289,7 @@ pl:
         unsilence_account: Cofnij wyciszenie konta
         unsuspend_account: Cofnij zawieszenie konta
         update_announcement: Aktualizuj ogłoszenie
+        update_collection: Aktualizuj kolekcję
         update_custom_emoji: Aktualizuj niestandardowe emoji
         update_domain_block: Zaktualizuj blokadę domeny
         update_ip_block: Aktualizuj regułę IP
@@ -696,16 +701,8 @@ pl:
         capabilities: Funkcje
         delete: Usuń
         edit: Edytuj dostawców
-        finish_registration: Zakończ rejestrację
         name: Nazwa
         providers: Dostawca
-        public_key_fingerprint: Odcisk klucza publicznego
-        registration_requested: Wymagana rejestracja
-        registrations:
-          confirm: Zatwierdź
-          description: Otrzymano rejestrację od FASP. Odrzuć ją, jeśli tego nie zainicjowałeś(-aś). Jeśli to zainicjowałeś(-aś), należy dokładnie porównać nazwę i fingerprint klucza przed potwierdzeniem rejestracji.
-          reject: Odrzuć
-          title: Potwierdź rejestrację FASP
         sign_in: Zaloguj się
         status: Status
         title: Dostawcy usług pomocniczych Fediverse (Fediverse Auxiliary Service Providers)
