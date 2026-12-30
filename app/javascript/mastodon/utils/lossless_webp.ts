@@ -1,4 +1,5 @@
 // Canvas gives up on huge images and reading back pixels needs 4 bytes each.
+const MAX_PIXELS = 4096 * 4096;
 
 const PNG_SIGNATURE_LENGTH = 8;
 
@@ -32,6 +33,10 @@ const drawToCanvas = async (image: Blob) => {
   const bitmap = await createImageBitmap(image);
 
   try {
+    if (bitmap.width * bitmap.height > MAX_PIXELS) {
+      throw new Error('Image is too large to convert');
+    }
+
     const canvas = document.createElement('canvas');
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
