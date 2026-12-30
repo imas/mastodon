@@ -11,7 +11,7 @@ module Paperclip
     MAX_SIDE = 16_383
 
     def make
-      return @file unless options[:style] == :original
+      return @file unless options[:style] == :original && attachment.instance_read(:content_type) == 'image/png'
 
       image = Vips::Image.new_from_file(@file.path)
       return @file if [image.width, image.height].max > MAX_SIDE

@@ -53,11 +53,24 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'WebUI が変換した可逆 WebP を添付したとき' do
-      it '画素を変えずに WebP として保存する'
+      let(:media) { Fabricate(:media_attachment, file: lossless_webp('photo.png')) }
+
+      it '画素を変えずに WebP として保存する' do
+        original = Vips::Image.new_from_file(attachment_fixture('photo.png').path)
+        saved = Vips::Image.new_from_file(media.file.path(:original))
+
+        expect(media).to have_attributes(file_content_type: 'image/webp', file_file_name: end_with('.webp'))
+        expect((saved.extract_band(0, n: 3) - original.extract_band(0, n: 3)).abs.max).to eq 0
+      end
     end
 
     context '非可逆 WebP を添付したとき' do
-      it '可逆 WebP にはしない'
+      let(:media) { Fabricate(:media_attachment, file: attachment_fixture('600x400.webp')) }
+
+      it '可逆 WebP にはしない' do
+        expect(media.file_content_type).to eq 'image/webp'
+        expect(File.binread(media.file.path(:original))).to_not include('VP8L')
+      end
     end
 
     context '画素数の上限を超える PNG を添付したとき' do
@@ -112,6 +125,12 @@ RSpec.describe MediaAttachment, :attachment_processing do
     context '複数の PNG が同時に添付されたとき' do
       it '1 枚ずつ変換する'
     end
+  end
+
+  def lossless_webp(fixture)
+    file = Tempfile.new(['lossless', '.webp'])
+    Vips::Image.new_from_file(attachment_fixture(fixture).path).webpsave(file.path, lossless: true)
+    file
   end
 
   def generated_png(width, height)
