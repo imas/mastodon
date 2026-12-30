@@ -13,6 +13,11 @@ module Paperclip
       dst = TempfileFactory.new.generate("#{File.basename(@file.path, '.*')}.webp")
       Vips::Image.new_from_file(@file.path).webpsave(dst.path, lossless: true, effort: EFFORT)
 
+      if dst.size >= @file.size
+        dst.close(true)
+        return @file
+      end
+
       attachment.instance_write(:content_type, 'image/webp')
       attachment.instance_write(:file_name, "#{File.basename(attachment.instance_read(:file_name), '.*')}.webp")
 
