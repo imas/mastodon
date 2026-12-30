@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe MediaAttachment, :attachment_processing do
-  describe '投稿に添付された PNG を可逆 WebP にして保存する' do
+  describe '投稿に添付された PNG を WebP にして保存する' do
     context '不透過の PNG を添付したとき' do
       let(:media) { Fabricate(:media_attachment, file: attachment_fixture('photo.png')) }
 
@@ -18,17 +18,23 @@ RSpec.describe MediaAttachment, :attachment_processing do
         expect(FastImage.type(media.file.path(:original))).to eq :webp
       end
 
-      it '原寸の画素は元の PNG と変わらない' do
-        original = Vips::Image.new_from_file(attachment_fixture('photo.png').path)
-        saved = Vips::Image.new_from_file(media.file.path(:original))
-
-        expect((saved.extract_band(0, n: 3) - original.extract_band(0, n: 3)).abs.max).to eq 0
-      end
-
       it '縮小版も WebP になる' do
         expect(media.file.path(:small)).to end_with('.webp')
         expect(FastImage.type(media.file.path(:small))).to eq :webp
       end
+    end
+
+    context '写真のように色数の多い PNG を添付したとき' do
+      it '非可逆 WebP として保存する'
+      it '時間とメモリのかかる可逆 WebP は試さない'
+    end
+
+    context '塗りの多い PNG を添付したとき' do
+      it '小さくなる可逆 WebP として保存し、画素を変えない'
+    end
+
+    context '背景と色差の大きい細い線を含む PNG を添付したとき' do
+      it '線の色がくすまない'
     end
 
     context '透過 PNG を添付したとき' do
@@ -53,15 +59,7 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'WebUI が変換した可逆 WebP を添付したとき' do
-      let(:media) { Fabricate(:media_attachment, file: lossless_webp('photo.png')) }
-
-      it '画素を変えずに WebP として保存する' do
-        original = Vips::Image.new_from_file(attachment_fixture('photo.png').path)
-        saved = Vips::Image.new_from_file(media.file.path(:original))
-
-        expect(media).to have_attributes(file_content_type: 'image/webp', file_file_name: end_with('.webp'))
-        expect((saved.extract_band(0, n: 3) - original.extract_band(0, n: 3)).abs.max).to eq 0
-      end
+      it '本家の低い品質では保存し直さず、PNG と同じ基準で圧縮する'
     end
 
     context '非可逆 WebP を添付したとき' do
