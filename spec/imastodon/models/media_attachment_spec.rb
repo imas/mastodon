@@ -25,12 +25,26 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context '写真のように色数の多い PNG を添付したとき' do
-      it '非可逆 WebP として保存する'
+      let(:media) { Fabricate(:media_attachment, file: attachment_fixture('photo.png')) }
+
+      it '非可逆 WebP として保存する' do
+        expect(media.file_content_type).to eq 'image/webp'
+        expect(File.binread(media.file.path(:original))).to_not include('VP8L')
+      end
+
       it '時間とメモリのかかる可逆 WebP は試さない'
     end
 
     context '塗りの多い PNG を添付したとき' do
-      it '小さくなる可逆 WebP として保存し、画素を変えない'
+      let(:media) { Fabricate(:media_attachment, file: attachment_fixture('not-transparent.png')) }
+
+      it '小さくなる可逆 WebP として保存し、画素を変えない' do
+        original = Vips::Image.new_from_file(attachment_fixture('not-transparent.png').path)
+        saved = Vips::Image.new_from_file(media.file.path(:original))
+
+        expect(File.binread(media.file.path(:original))).to include('VP8L')
+        expect((saved.extract_band(0, n: 3) - original.extract_band(0, n: 3)).abs.max).to eq 0
+      end
     end
 
     context '背景と色差の大きい細い線を含む PNG を添付したとき' do
@@ -59,7 +73,13 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'WebUI が変換した可逆 WebP を添付したとき' do
-      it '本家の低い品質では保存し直さず、PNG と同じ基準で圧縮する'
+      let(:media) { Fabricate(:media_attachment, file: lossless_webp('photo.png')) }
+      let(:media_from_png) { Fabricate(:media_attachment, file: attachment_fixture('photo.png')) }
+
+      it '本家の低い品質では保存し直さず、PNG と同じ基準で圧縮する' do
+        expect(media).to have_attributes(file_content_type: 'image/webp', file_file_name: end_with('.webp'))
+        expect(media.file_file_size).to be_within(100).of(media_from_png.file_file_size)
+      end
     end
 
     context '非可逆 WebP を添付したとき' do
