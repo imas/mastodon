@@ -26,6 +26,8 @@ module Paperclip
     def make
       return @file unless options[:style] == :original && attachment.instance_read(:content_type) == 'image/png'
 
+      return @file if animated?
+
       @image = Vips::Image.new_from_file(@file.path)
       return @file if too_large?
 
@@ -44,6 +46,24 @@ module Paperclip
     end
 
     private
+
+    # LazyThumbnail leaves small remote files as they are, so they can still be animated.
+    def animated?
+      File.open(@file.path, 'rb') do |io|
+        io.seek(8) # PNG signature
+
+        while (header = io.read(8)) && header.bytesize == 8
+          size, type = header.unpack('Na4')
+
+          return true if type == 'acTL'
+          return false if type == 'IDAT'
+
+          io.seek(size + 4, IO::SEEK_CUR) # data and CRC
+        end
+      end
+
+      false
+    end
 
     def too_large?
       return true if [@image.width, @image.height].max > MAX_SIDE
