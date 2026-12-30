@@ -3,7 +3,7 @@
 module Paperclip
   # Converts PNG files attached to local posts to lossless WebP.
   # It must run after LazyThumbnail, which resizes the image and strips its metadata.
-  class LosslessWebpConverter < Paperclip::Processor
+  class WebpConverter < Paperclip::Processor
     # Effort 0 can make flat illustrations several times larger than the PNG.
     EFFORT = 1
 

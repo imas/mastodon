@@ -2,7 +2,7 @@
 
 module Paperclip
   # LazyThumbnail saves WebP lossily, so lossless WebP attached to local posts is
-  # turned back into PNG before it, and LosslessWebpConverter compresses it again.
+  # turned back into PNG before it, and WebpConverter compresses it again.
   class LosslessWebpDecoder < Paperclip::Processor
     def make
       return @file unless options[:style] == :original && lossless_webp?
