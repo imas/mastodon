@@ -117,7 +117,12 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('半透明の画素を含むとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      stubBrowser({ pixels: [...OPAQUE, 10, 20, 30, 128], width: 2 });
+      const file = buildPng();
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 
   describe('書き出した WebP の画素が元と違うとき', () => {
