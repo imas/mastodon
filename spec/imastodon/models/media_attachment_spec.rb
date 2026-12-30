@@ -48,7 +48,17 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context '背景と色差の大きい細い線を含む PNG を添付したとき' do
-      it '線の色がくすまない'
+      let(:line) { [40, 40, 500, 1] }
+      let(:source) { noisy_png_with_red_line(line) }
+      let(:media) { Fabricate(:media_attachment, file: source) }
+
+      it '線の色がくすまない' do
+        saved = Vips::Image.new_from_file(media.file.path(:original))
+        original = Vips::Image.new_from_file(source.path)
+
+        expect(File.binread(media.file.path(:original))).to_not include('VP8L')
+        expect(saved.crop(*line).extract_band(0).avg).to be_within(40).of(original.crop(*line).extract_band(0).avg)
+      end
     end
 
     context '透過 PNG を添付したとき' do
@@ -158,6 +168,15 @@ RSpec.describe MediaAttachment, :attachment_processing do
   def lossless_webp(fixture)
     file = Tempfile.new(['lossless', '.webp'])
     Vips::Image.new_from_file(attachment_fixture(fixture).path).webpsave(file.path, lossless: true)
+    file
+  end
+
+  def noisy_png_with_red_line(line)
+    file = Tempfile.new(['line', '.png'])
+    noise = Vips::Image.gaussnoise(600, 400, mean: 0, sigma: 8, seed: 1)
+    left, top, width, height = line
+    image = (noise.bandjoin([noise, noise]) + [20, 30, 120]).cast(:uchar).copy(interpretation: :srgb)
+    image.draw_rect([255, 0, 40], left, top, width, height, fill: true).pngsave(file.path)
     file
   end
 
