@@ -10,6 +10,9 @@ module Paperclip
     # The WebP format cannot store a longer side than this.
     MAX_SIDE = 16_383
 
+    # Encoding a 4K image takes over 200MB, so images are converted one at a time.
+    LOCK = Mutex.new
+
     def make
       return @file unless options[:style] == :original && attachment.instance_read(:content_type) == 'image/png'
 
@@ -17,7 +20,7 @@ module Paperclip
       return @file if [image.width, image.height].max > MAX_SIDE
 
       dst = TempfileFactory.new.generate("#{File.basename(@file.path, '.*')}.webp")
-      image.webpsave(dst.path, lossless: true, effort: EFFORT)
+      LOCK.synchronize { image.webpsave(dst.path, lossless: true, effort: EFFORT) }
 
       if dst.size >= @file.size
         dst.close(true)
