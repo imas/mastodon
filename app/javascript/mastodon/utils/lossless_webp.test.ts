@@ -98,7 +98,11 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('WebP にすると大きくなるとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      const file = buildPng({ size: 400 });
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 
   describe('ブラウザが WebP の書き出しに対応していないとき', () => {
