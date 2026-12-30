@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Paperclip
-  # Converts PNG files attached to local posts to WebP.
+  # Converts PNG files attached to posts to WebP.
   # It must run after LazyThumbnail, which resizes the image and strips its metadata.
   class WebpConverter < Paperclip::Processor
     # Lossless wins on flat illustrations and text, where lossy artifacts are also easy to notice.

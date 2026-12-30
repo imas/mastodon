@@ -126,7 +126,13 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'リモートの投稿に PNG が添付されているとき' do
-      it 'WebP として保存する'
+      let(:media) { remote_media(attachment_fixture('photo.png').read) }
+
+      it 'WebP として保存する' do
+        expect(media).to have_attributes(file_content_type: 'image/webp', file_file_name: end_with('.webp'))
+        expect(FastImage.type(media.file.path(:original))).to eq :webp
+        expect(FastImage.type(media.file.path(:small))).to eq :webp
+      end
     end
 
     context 'リモートの投稿に FullHD より大きい PNG が添付されているとき' do
@@ -174,6 +180,17 @@ RSpec.describe MediaAttachment, :attachment_processing do
 
         expect(File.extname(thread.value.path)).to eq '.webp'
       end
+    end
+  end
+
+  # The processors depend on `remote_url`, so it has to be set before the file as in production.
+  def remote_media(body)
+    stub_request(:get, 'https://example.com/photo.png')
+      .to_return(status: 200, headers: { 'Content-Type' => 'image/png' }, body: body)
+
+    described_class.create!(account: Fabricate(:account), remote_url: 'https://example.com/photo.png').tap do |media|
+      media.download_file!
+      media.save!
     end
   end
 

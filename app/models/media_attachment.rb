@@ -348,6 +348,8 @@ class MediaAttachment < ApplicationRecord
         [:gif_transcoder, :blurhash_transcoder]
       elsif instance.local? && %w(image/png image/webp).include?(instance.file_content_type)
         [:lossless_webp_decoder, :lazy_thumbnail, :webp_converter, :blurhash_transcoder, :type_corrector]
+      elsif instance.file_content_type == 'image/png'
+        [:lazy_thumbnail, :webp_converter, :blurhash_transcoder, :type_corrector]
       elsif VIDEO_MIME_TYPES.include?(instance.file_content_type)
         [:transcoder, :blurhash_transcoder, :type_corrector]
       elsif AUDIO_MIME_TYPES.include?(instance.file_content_type)
