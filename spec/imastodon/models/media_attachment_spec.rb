@@ -137,7 +137,17 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'リモートの投稿にアニメーション PNG が添付されているとき' do
-      it '動きを失わないよう PNG のまま保存する'
+      let(:body) do
+        # An animated PNG has an `acTL` chunk between `IHDR`, which ends at byte 33, and `IDAT`
+        control = "acTL#{[1, 0].pack('N2')}"
+        attachment_fixture('photo.png').read.b.insert(33, [8].pack('N') + control + [Zlib.crc32(control)].pack('N'))
+      end
+      let(:media) { remote_media(body) }
+
+      it '動きを失わないよう PNG のまま保存する' do
+        expect(media.file_content_type).to eq 'image/png'
+        expect(File.binread(media.file.path(:original))).to eq body
+      end
     end
 
     context 'WebP にすると大きくなる PNG を添付したとき' do
