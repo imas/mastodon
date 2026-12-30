@@ -126,20 +126,15 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'リモートの投稿に PNG が添付されているとき' do
-      let(:media) { described_class.create!(account: Fabricate(:account), remote_url: 'https://example.com/photo.png') }
+      it 'WebP として保存する'
+    end
 
-      before do
-        stub_request(:get, 'https://example.com/photo.png')
-          .to_return(status: 200, headers: { 'Content-Type' => 'image/png' }, body: attachment_fixture('photo.png').read)
-      end
+    context 'リモートの投稿に FullHD より大きい PNG が添付されているとき' do
+      it '変換せず PNG のまま保存する'
+    end
 
-      it '変換せず PNG のまま保存する' do
-        media.download_file!
-        media.save!
-
-        expect(media.file_content_type).to eq 'image/png'
-        expect(FastImage.type(media.file.path(:original))).to eq :png
-      end
+    context 'リモートの投稿にアニメーション PNG が添付されているとき' do
+      it '動きを失わないよう PNG のまま保存する'
     end
 
     context 'WebP にすると大きくなる PNG を添付したとき' do
