@@ -64,6 +64,14 @@ RSpec.describe MediaAttachment, :attachment_processing do
         expect(File.binread(media.file.path(:original))).to_not include('VP8L')
         expect(saved.crop(*line).extract_band(0).avg).to be_within(40).of(original.crop(*line).extract_band(0).avg)
       end
+
+      it '縮小版でも線の色がくすまない' do
+        saved = Vips::Image.new_from_file(media.file.path(:small))
+        # What the thumbnail looks like before it is encoded
+        expected = Vips::Image.thumbnail(source.path, saved.width, height: saved.height)
+
+        expect(reddest_row(saved)).to be_within(25).of(reddest_row(expected))
+      end
     end
 
     context '透過 PNG を添付したとき' do
@@ -217,6 +225,10 @@ RSpec.describe MediaAttachment, :attachment_processing do
     image = (noise.bandjoin([noise, noise]) + [20, 30, 120]).cast(:uchar).copy(interpretation: :srgb)
     image.draw_rect([255, 0, 40], left, top, width, height, fill: true).pngsave(file.path)
     file
+  end
+
+  def reddest_row(image)
+    image.crop(60, 0, 400, image.height).extract_band(0).project[1].max / 400.0
   end
 
   def generated_png(width, height)
