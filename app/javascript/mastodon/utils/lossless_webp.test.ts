@@ -1,6 +1,89 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { convertPngToLosslessWebp } from './lossless_webp';
+
+const OPAQUE = [10, 20, 30, 255];
+
+const pngChunk = (type: string, length = 0) => {
+  const bytes = new Uint8Array(length + 12);
+  new DataView(bytes.buffer).setUint32(0, length);
+  bytes.set(new TextEncoder().encode(type), 4);
+  return bytes;
+};
+
+const buildPng = ({ chunks = ['IHDR', 'IDAT'], size = 1000 } = {}) => {
+  const parts = [new Uint8Array(8), ...chunks.map((type) => pngChunk(type))];
+  const length = parts.reduce((sum, part) => sum + part.length, 0);
+
+  return new File([...parts, new Uint8Array(size - length)], 'photo.png', {
+    type: 'image/png',
+  });
+};
+
+interface BrowserStub {
+  pixels?: number[];
+  webpPixels?: number[];
+  width?: number;
+  height?: number;
+  encoded?: Blob;
+}
+
+// jsdom has no canvas, so these stand in for how a browser decodes and encodes images.
+const stubBrowser = ({
+  pixels = OPAQUE,
+  webpPixels = pixels,
+  width = 1,
+  height = 1,
+  encoded = new Blob([new Uint8Array(500)], { type: 'image/webp' }),
+}: BrowserStub = {}) => {
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn((image: Blob) =>
+      Promise.resolve({
+        width,
+        height,
+        pixels: image === encoded ? webpPixels : pixels,
+        close: vi.fn(),
+      }),
+    ),
+  );
+
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => {
+    let drawn: number[] = [];
+
+    return {
+      drawImage: (bitmap: { pixels: number[] }) => {
+        drawn = bitmap.pixels;
+      },
+      getImageData: () => ({ data: new Uint8ClampedArray(drawn) }),
+    } as unknown as RenderingContext;
+  });
+
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
+    (callback) => {
+      callback(encoded);
+    },
+  );
+};
+
 describe('convertPngToLosslessWebp', () => {
+  beforeEach(() => {
+    stubBrowser();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   describe('不透過の PNG を渡したとき', () => {
-    it.todo('可逆 WebP のファイルに変換する');
+    it('可逆 WebP のファイルに変換する', async () => {
+      const converted = await convertPngToLosslessWebp(buildPng());
+
+      expect(converted.type).toBe('image/webp');
+      expect(converted.name).toBe('photo.webp');
+      expect(converted.size).toBe(500);
+    });
   });
 
   describe('PNG 以外の画像を渡したとき', () => {
