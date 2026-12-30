@@ -52,6 +52,14 @@ RSpec.describe MediaAttachment, :attachment_processing do
       end
     end
 
+    context 'WebUI が変換した可逆 WebP を添付したとき' do
+      it '画素を変えずに WebP として保存する'
+    end
+
+    context '非可逆 WebP を添付したとき' do
+      it '可逆 WebP にはしない'
+    end
+
     context '画素数の上限を超える PNG を添付したとき' do
       let(:media) { Fabricate(:media_attachment, file: generated_png(4000, 3000)) }
 
@@ -97,6 +105,12 @@ RSpec.describe MediaAttachment, :attachment_processing do
         expect(media).to have_attributes(file_content_type: 'image/png', file_file_name: end_with('.png'))
         expect(FastImage.size(media.file.path(:original))).to eq [16_384, 100]
       end
+    end
+  end
+
+  describe '変換中のメモリ使用量を抑える' do
+    context '複数の PNG が同時に添付されたとき' do
+      it '1 枚ずつ変換する'
     end
   end
 
