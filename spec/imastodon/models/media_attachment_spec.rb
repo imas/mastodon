@@ -136,7 +136,12 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'リモートの投稿に FullHD より大きい PNG が添付されているとき' do
-      it '変換せず PNG のまま保存する'
+      let(:media) { remote_media(generated_png(1921, 1080).read) }
+
+      it '変換せず PNG のまま保存する' do
+        expect(media.file_content_type).to eq 'image/png'
+        expect(FastImage.type(media.file.path(:original))).to eq :png
+      end
     end
 
     context 'リモートの投稿にアニメーション PNG が添付されているとき' do
@@ -171,7 +176,7 @@ RSpec.describe MediaAttachment, :attachment_processing do
     context '複数の PNG が同時に添付されたとき' do
       it '1 枚ずつ変換する' do
         file = attachment_fixture('photo.png')
-        attachment = instance_double(Paperclip::Attachment, instance_read: 'image/png', instance_write: nil)
+        attachment = instance_double(Paperclip::Attachment, instance: described_class.new, instance_read: 'image/png', instance_write: nil)
         converter = Paperclip::WebpConverter.new(file, { style: :original }, attachment)
 
         thread = Paperclip::WebpConverter::LOCK.synchronize do

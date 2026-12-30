@@ -17,6 +17,9 @@ module Paperclip
     # The WebP format cannot store a longer side than this.
     MAX_SIDE = 16_383
 
+    # Remote files are converted in Sidekiq, which has little memory to spare.
+    REMOTE_MAX_PIXELS = 1920 * 1080
+
     # Encoding a 4K image takes over 200MB, so images are converted one at a time.
     LOCK = Mutex.new
 
@@ -24,7 +27,7 @@ module Paperclip
       return @file unless options[:style] == :original && attachment.instance_read(:content_type) == 'image/png'
 
       @image = Vips::Image.new_from_file(@file.path)
-      return @file if [@image.width, @image.height].max > MAX_SIDE
+      return @file if too_large?
 
       candidates = LOCK.synchronize { candidate_options.map { |save_options| encode(save_options) } }
       smallest = [@file, *candidates].min_by(&:size)
@@ -41,6 +44,12 @@ module Paperclip
     end
 
     private
+
+    def too_large?
+      return true if [@image.width, @image.height].max > MAX_SIDE
+
+      !attachment.instance.local? && @image.width * @image.height > REMOTE_MAX_PIXELS
+    end
 
     def candidate_options
       bytes_per_pixel = @file.size.to_f / (@image.width * @image.height)
