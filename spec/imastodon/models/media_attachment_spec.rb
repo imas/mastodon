@@ -5,7 +5,19 @@ require 'rails_helper'
 RSpec.describe MediaAttachment, :attachment_processing do
   describe '投稿に添付された PNG を可逆 WebP にして保存する' do
     context '不透過の PNG を添付したとき' do
-      it 'WebP として保存する'
+      let(:media) { Fabricate(:media_attachment, file: attachment_fixture('photo.png')) }
+
+      it 'WebP として保存する' do
+        expect(media)
+          .to have_attributes(
+            type: eq('image'),
+            file_content_type: eq('image/webp'),
+            file_file_name: end_with('.webp'),
+            file_file_size: eq(File.size(media.file.path(:original)))
+          )
+        expect(FastImage.type(media.file.path(:original))).to eq :webp
+      end
+
       it '原寸の画素は元の PNG と変わらない'
       it '縮小版も WebP になる'
     end

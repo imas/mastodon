@@ -152,13 +152,13 @@ RSpec.describe MediaAttachment, :attachment_processing do
   describe 'png' do
     let(:media) { Fabricate(:media_attachment, file: attachment_fixture('600x400.png')) }
 
-    it_behaves_like 'static 600x400 image', 'image/png', '.png'
+    it_behaves_like 'static 600x400 image', 'image/webp', '.webp'
   end
 
   describe 'monochrome jpg' do
     let(:media) { Fabricate(:media_attachment, file: attachment_fixture('monochrome.png')) }
 
-    it_behaves_like 'static 600x400 image', 'image/png', '.png'
+    it_behaves_like 'static 600x400 image', 'image/webp', '.webp'
   end
 
   describe 'webp' do
