@@ -147,6 +147,14 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('画像を読み込めないとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      vi.stubGlobal(
+        'createImageBitmap',
+        vi.fn(() => Promise.reject(new Error('Cannot decode'))),
+      );
+      const file = buildPng();
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 });
