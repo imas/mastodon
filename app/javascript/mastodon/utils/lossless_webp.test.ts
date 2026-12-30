@@ -126,7 +126,12 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('書き出した WebP の画素が元と違うとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      stubBrowser({ webpPixels: [10, 20, 31, 255] });
+      const file = buildPng();
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 
   describe('カラープロファイルが埋め込まれているとき', () => {

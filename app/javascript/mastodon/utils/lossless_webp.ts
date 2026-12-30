@@ -29,6 +29,9 @@ const isOpaque = (data: Uint8ClampedArray) => {
   return true;
 };
 
+const isSamePixels = (a: Uint8ClampedArray, b: Uint8ClampedArray) =>
+  a.length === b.length && a.every((value, i) => value === b[i]);
+
 const encodeToWebp = (canvas: HTMLCanvasElement) =>
   new Promise<Blob | null>((resolve) => {
     // Browsers that support lossless WebP use it only when the quality is 1.
@@ -44,6 +47,10 @@ const convert = async (file: File) => {
   // Browsers that cannot encode WebP return PNG instead.
   if (webp?.type !== 'image/webp') return file;
   if (webp.size >= file.size) return file;
+
+  // Some browsers encode lossily, or add noise to prevent fingerprinting.
+  const { data: webpData } = await drawToCanvas(webp);
+  if (!isSamePixels(data, webpData)) return file;
 
   return new File([webp], file.name.replace(/\.png$/i, '.webp'), {
     type: 'image/webp',
