@@ -156,6 +156,13 @@ RSpec.describe MediaAttachment, :attachment_processing do
         expect(media.file_content_type).to eq 'image/png'
         expect(File.binread(media.file.path(:original))).to eq body
       end
+
+      it '変換を検討できるよう、コマ数とサイズをログに残す' do
+        allow(Rails.logger).to receive(:info).and_call_original
+        media
+
+        expect(Rails.logger).to have_received(:info).with("Animated PNG not converted to WebP: frames=1 bytes=#{body.bytesize}").once
+      end
     end
 
     context 'WebP にすると大きくなる PNG を添付したとき' do
