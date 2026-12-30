@@ -91,7 +91,12 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context '一辺が WebP の上限を超える PNG を添付したとき' do
-      it 'PNG のまま保存する'
+      let(:media) { Fabricate(:media_attachment, file: generated_png(16_384, 100)) }
+
+      it 'PNG のまま保存する' do
+        expect(media).to have_attributes(file_content_type: 'image/png', file_file_name: end_with('.png'))
+        expect(FastImage.size(media.file.path(:original))).to eq [16_384, 100]
+      end
     end
   end
 
