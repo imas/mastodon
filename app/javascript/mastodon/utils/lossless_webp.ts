@@ -1,6 +1,33 @@
 // Canvas gives up on huge images and reading back pixels needs 4 bytes each.
 
+const PNG_SIGNATURE_LENGTH = 8;
+
 // Drawing to a canvas converts colors to sRGB, which loses wide-gamut colors.
+const COLOR_PROFILE_CHUNKS = ['iCCP', 'cICP'];
+
+const hasColorProfile = async (file: File) => {
+  const view = new DataView(await file.arrayBuffer());
+  let offset = PNG_SIGNATURE_LENGTH;
+
+  while (offset + 8 <= view.byteLength) {
+    const type = String.fromCharCode(
+      view.getUint8(offset + 4),
+      view.getUint8(offset + 5),
+      view.getUint8(offset + 6),
+      view.getUint8(offset + 7),
+    );
+
+    if (COLOR_PROFILE_CHUNKS.includes(type)) return true;
+    // Color profiles always come before the image data.
+    if (type === 'IDAT') return false;
+
+    // Length, type and CRC take 4 bytes each.
+    offset += view.getUint32(offset) + 12;
+  }
+
+  return false;
+};
+
 const drawToCanvas = async (image: Blob) => {
   const bitmap = await createImageBitmap(image);
 
@@ -39,6 +66,8 @@ const encodeToWebp = (canvas: HTMLCanvasElement) =>
   });
 
 const convert = async (file: File) => {
+  if (await hasColorProfile(file)) return file;
+
   const { canvas, data } = await drawToCanvas(file);
   // Canvas premultiplies alpha, which changes the colors of translucent pixels.
   if (!isOpaque(data)) return file;

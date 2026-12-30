@@ -135,7 +135,11 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('カラープロファイルが埋め込まれているとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      const file = buildPng({ chunks: ['IHDR', 'iCCP', 'IDAT'] });
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 
   describe('画素数が多すぎるとき', () => {
