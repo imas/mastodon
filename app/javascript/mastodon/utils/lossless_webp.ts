@@ -94,5 +94,9 @@ const convert = async (file: File) => {
 export const convertPngToLosslessWebp = async (file: File) => {
   if (file.type !== 'image/png') return file;
 
-  return convert(file);
+  try {
+    return await convert(file);
+  } catch {
+    return file;
+  }
 };
