@@ -143,7 +143,12 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('画素数が多すぎるとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      stubBrowser({ width: 4097, height: 4096 });
+      const file = buildPng();
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 
   describe('画像を読み込めないとき', () => {
