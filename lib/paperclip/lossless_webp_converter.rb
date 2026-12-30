@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+module Paperclip
+  # Converts PNG files attached to local posts to lossless WebP.
+  # It must run after LazyThumbnail, which resizes the image and strips its metadata.
+  class LosslessWebpConverter < Paperclip::Processor
+    # Effort 0 can make flat illustrations several times larger than the PNG.
+    EFFORT = 1
+
+    def make
+      return @file unless options[:style] == :original
+
+      dst = TempfileFactory.new.generate("#{File.basename(@file.path, '.*')}.webp")
+      Vips::Image.new_from_file(@file.path).webpsave(dst.path, lossless: true, effort: EFFORT)
+
+      attachment.instance_write(:content_type, 'image/webp')
+      attachment.instance_write(:file_name, "#{File.basename(attachment.instance_read(:file_name), '.*')}.webp")
+
+      dst
+    rescue Vips::Error => e
+      raise Paperclip::Error, "Error while converting #{File.basename(@file.path)} to WebP: #{e}"
+    end
+  end
+end
