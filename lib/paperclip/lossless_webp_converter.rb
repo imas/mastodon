@@ -7,11 +7,17 @@ module Paperclip
     # Effort 0 can make flat illustrations several times larger than the PNG.
     EFFORT = 1
 
+    # The WebP format cannot store a longer side than this.
+    MAX_SIDE = 16_383
+
     def make
       return @file unless options[:style] == :original
 
+      image = Vips::Image.new_from_file(@file.path)
+      return @file if [image.width, image.height].max > MAX_SIDE
+
       dst = TempfileFactory.new.generate("#{File.basename(@file.path, '.*')}.webp")
-      Vips::Image.new_from_file(@file.path).webpsave(dst.path, lossless: true, effort: EFFORT)
+      image.webpsave(dst.path, lossless: true, effort: EFFORT)
 
       if dst.size >= @file.size
         dst.close(true)
