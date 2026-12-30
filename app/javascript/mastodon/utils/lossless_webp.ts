@@ -13,11 +13,20 @@ const drawToCanvas = async (image: Blob) => {
     if (!context) throw new Error('Canvas is not available');
 
     context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
 
-    return { canvas };
+    return { canvas, data };
   } finally {
     bitmap.close();
   }
+};
+
+const isOpaque = (data: Uint8ClampedArray) => {
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] !== 255) return false;
+  }
+
+  return true;
 };
 
 const encodeToWebp = (canvas: HTMLCanvasElement) =>
@@ -27,7 +36,10 @@ const encodeToWebp = (canvas: HTMLCanvasElement) =>
   });
 
 const convert = async (file: File) => {
-  const { canvas } = await drawToCanvas(file);
+  const { canvas, data } = await drawToCanvas(file);
+  // Canvas premultiplies alpha, which changes the colors of translucent pixels.
+  if (!isOpaque(data)) return file;
+
   const webp = await encodeToWebp(canvas);
   // Browsers that cannot encode WebP return PNG instead.
   if (webp?.type !== 'image/webp') return file;
