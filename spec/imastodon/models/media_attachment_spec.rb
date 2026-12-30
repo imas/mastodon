@@ -126,9 +126,9 @@ RSpec.describe MediaAttachment, :attachment_processing do
       it '1 枚ずつ変換する' do
         file = attachment_fixture('photo.png')
         attachment = instance_double(Paperclip::Attachment, instance_read: 'image/png', instance_write: nil)
-        converter = Paperclip::LosslessWebpConverter.new(file, { style: :original }, attachment)
+        converter = Paperclip::WebpConverter.new(file, { style: :original }, attachment)
 
-        thread = Paperclip::LosslessWebpConverter::LOCK.synchronize do
+        thread = Paperclip::WebpConverter::LOCK.synchronize do
           Thread.new { converter.make }.tap { |waiting| expect(waiting.join(1)).to be_nil }
         end
 
