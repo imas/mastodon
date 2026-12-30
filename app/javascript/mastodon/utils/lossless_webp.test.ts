@@ -87,7 +87,14 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('PNG 以外の画像を渡したとき', () => {
-    it.todo('変換を試みず元のファイルを返す');
+    it('変換を試みず元のファイルを返す', async () => {
+      const file = new File([new Uint8Array(1000)], 'photo.jpg', {
+        type: 'image/jpeg',
+      });
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+      expect(createImageBitmap).not.toHaveBeenCalled();
+    });
   });
 
   describe('WebP にすると大きくなるとき', () => {
