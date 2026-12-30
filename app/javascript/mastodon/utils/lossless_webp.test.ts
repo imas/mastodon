@@ -106,7 +106,14 @@ describe('convertPngToLosslessWebp', () => {
   });
 
   describe('ブラウザが WebP の書き出しに対応していないとき', () => {
-    it.todo('元の PNG を返す');
+    it('元の PNG を返す', async () => {
+      stubBrowser({
+        encoded: new Blob([new Uint8Array(500)], { type: 'image/png' }),
+      });
+      const file = buildPng();
+
+      expect(await convertPngToLosslessWebp(file)).toBe(file);
+    });
   });
 
   describe('半透明の画素を含むとき', () => {

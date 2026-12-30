@@ -29,7 +29,8 @@ const encodeToWebp = (canvas: HTMLCanvasElement) =>
 const convert = async (file: File) => {
   const { canvas } = await drawToCanvas(file);
   const webp = await encodeToWebp(canvas);
-  if (!webp) return file;
+  // Browsers that cannot encode WebP return PNG instead.
+  if (webp?.type !== 'image/webp') return file;
   if (webp.size >= file.size) return file;
 
   return new File([webp], file.name.replace(/\.png$/i, '.webp'), {
