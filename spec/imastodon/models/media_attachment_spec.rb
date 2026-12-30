@@ -32,7 +32,12 @@ RSpec.describe MediaAttachment, :attachment_processing do
         expect(File.binread(media.file.path(:original))).to_not include('VP8L')
       end
 
-      it '時間とメモリのかかる可逆 WebP は試さない'
+      it '時間とメモリのかかる可逆 WebP は試さない' do
+        allow(Vips::Operation).to receive(:call).and_call_original
+        media
+
+        expect(Vips::Operation).to_not have_received(:call).with('webpsave', anything, hash_including(lossless: true), any_args)
+      end
     end
 
     context '塗りの多い PNG を添付したとき' do

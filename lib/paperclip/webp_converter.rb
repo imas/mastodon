@@ -11,6 +11,9 @@ module Paperclip
     # Without smart subsampling, thin red lines look dull.
     LOSSY_OPTIONS = { Q: 90, smart_subsample: true }.freeze
 
+    # Lossless takes far more time and memory, and never won above this PNG size in our measurements.
+    LOSSLESS_MAX_BYTES_PER_PIXEL = 0.5
+
     # The WebP format cannot store a longer side than this.
     MAX_SIDE = 16_383
 
@@ -40,7 +43,9 @@ module Paperclip
     private
 
     def candidate_options
-      [LOSSLESS_OPTIONS, LOSSY_OPTIONS]
+      bytes_per_pixel = @file.size.to_f / (@image.width * @image.height)
+
+      bytes_per_pixel > LOSSLESS_MAX_BYTES_PER_PIXEL ? [LOSSY_OPTIONS] : [LOSSLESS_OPTIONS, LOSSY_OPTIONS]
     end
 
     def encode(save_options)
