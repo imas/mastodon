@@ -1,11 +1,14 @@
 # frozen_string_literal: true
 
 module Paperclip
-  # Converts PNG files attached to local posts to lossless WebP.
+  # Converts PNG files attached to local posts to WebP.
   # It must run after LazyThumbnail, which resizes the image and strips its metadata.
   class WebpConverter < Paperclip::Processor
+    # Lossless wins on flat illustrations and text, where lossy artifacts are also easy to notice.
     # Effort 0 can make flat illustrations several times larger than the PNG.
-    EFFORT = 1
+    LOSSLESS_OPTIONS = { lossless: true, effort: 1 }.freeze
+
+    LOSSY_OPTIONS = { Q: 90 }.freeze
 
     # The WebP format cannot store a longer side than this.
     MAX_SIDE = 16_383
@@ -16,23 +19,33 @@ module Paperclip
     def make
       return @file unless options[:style] == :original && attachment.instance_read(:content_type) == 'image/png'
 
-      image = Vips::Image.new_from_file(@file.path)
-      return @file if [image.width, image.height].max > MAX_SIDE
+      @image = Vips::Image.new_from_file(@file.path)
+      return @file if [@image.width, @image.height].max > MAX_SIDE
 
-      dst = TempfileFactory.new.generate("#{File.basename(@file.path, '.*')}.webp")
-      LOCK.synchronize { image.webpsave(dst.path, lossless: true, effort: EFFORT) }
+      candidates = LOCK.synchronize { candidate_options.map { |save_options| encode(save_options) } }
+      smallest = [@file, *candidates].min_by(&:size)
+      candidates.each { |candidate| candidate.close(true) unless candidate == smallest }
 
-      if dst.size >= @file.size
-        dst.close(true)
-        return @file
+      if smallest != @file
+        attachment.instance_write(:content_type, 'image/webp')
+        attachment.instance_write(:file_name, "#{File.basename(attachment.instance_read(:file_name), '.*')}.webp")
       end
 
-      attachment.instance_write(:content_type, 'image/webp')
-      attachment.instance_write(:file_name, "#{File.basename(attachment.instance_read(:file_name), '.*')}.webp")
-
-      dst
+      smallest
     rescue Vips::Error => e
       raise Paperclip::Error, "Error while converting #{File.basename(@file.path)} to WebP: #{e}"
+    end
+
+    private
+
+    def candidate_options
+      [LOSSLESS_OPTIONS, LOSSY_OPTIONS]
+    end
+
+    def encode(save_options)
+      TempfileFactory.new.generate("#{File.basename(@file.path, '.*')}.webp").tap do |dst|
+        @image.webpsave(dst.path, **save_options)
+      end
     end
   end
 end
