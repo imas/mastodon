@@ -18,20 +18,49 @@ RSpec.describe MediaAttachment, :attachment_processing do
         expect(FastImage.type(media.file.path(:original))).to eq :webp
       end
 
-      it '原寸の画素は元の PNG と変わらない'
-      it '縮小版も WebP になる'
+      it '原寸の画素は元の PNG と変わらない' do
+        original = Vips::Image.new_from_file(attachment_fixture('photo.png').path)
+        saved = Vips::Image.new_from_file(media.file.path(:original))
+
+        expect((saved.extract_band(0, n: 3) - original.extract_band(0, n: 3)).abs.max).to eq 0
+      end
+
+      it '縮小版も WebP になる' do
+        expect(media.file.path(:small)).to end_with('.webp')
+        expect(FastImage.type(media.file.path(:small))).to eq :webp
+      end
     end
 
     context '透過 PNG を添付したとき' do
-      it '透過を保ったまま WebP として保存する'
+      let(:media) { Fabricate(:media_attachment, file: attachment_fixture('transparent.png')) }
+
+      it '透過を保ったまま WebP として保存する' do
+        original = Vips::Image.new_from_file(attachment_fixture('transparent.png').path)
+        saved = Vips::Image.new_from_file(media.file.path(:original))
+
+        expect(media.file_content_type).to eq 'image/webp'
+        expect((saved.extract_band(3) - original.extract_band(3)).abs.max).to eq 0
+      end
     end
 
     context 'JPEG を添付したとき' do
-      it 'JPEG のまま保存する'
+      let(:media) { Fabricate(:media_attachment, file: attachment_fixture('attachment.jpg')) }
+
+      it 'JPEG のまま保存する' do
+        expect(media.file_content_type).to eq 'image/jpeg'
+        expect(FastImage.type(media.file.path(:original))).to eq :jpeg
+      end
     end
 
     context '画素数の上限を超える PNG を添付したとき' do
-      it '上限まで縮小してから WebP として保存する'
+      let(:media) { Fabricate(:media_attachment, file: generated_png(4000, 3000)) }
+
+      it '上限まで縮小してから WebP として保存する' do
+        width, height = FastImage.size(media.file.path(:original))
+
+        expect(media.file_content_type).to eq 'image/webp'
+        expect(width * height).to be_within(10_000).of(described_class::IMAGE_STYLES[:original][:pixels])
+      end
     end
 
     context 'リモートの投稿に PNG が添付されているとき' do
@@ -45,5 +74,11 @@ RSpec.describe MediaAttachment, :attachment_processing do
     context '一辺が WebP の上限を超える PNG を添付したとき' do
       it 'PNG のまま保存する'
     end
+  end
+
+  def generated_png(width, height)
+    file = Tempfile.new(['generated', '.png'])
+    Vips::Image.black(width, height, bands: 3).copy(interpretation: :srgb).pngsave(file.path)
+    file
   end
 end
