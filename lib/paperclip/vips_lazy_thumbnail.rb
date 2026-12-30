@@ -110,12 +110,18 @@ module Paperclip
     end
 
     def save_options
+      return WebpConverter::LOSSY_OPTIONS if webp_thumbnail?
+
       case @format
       when 'jpg'
         { Q: 90, interlace: true }
       else
         {}
       end
+    end
+
+    def webp_thumbnail?
+      options[:style] == :small && @format.blank? && @current_format == '.webp'
     end
 
     def preserve_animation?
