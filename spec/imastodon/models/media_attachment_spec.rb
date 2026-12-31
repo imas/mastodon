@@ -169,12 +169,13 @@ RSpec.describe MediaAttachment, :attachment_processing do
       it '小さい PNG のほうを残す' do
         file = attachment_fixture('photo.png')
         attachment = instance_double(Paperclip::Attachment, instance: described_class.new, instance_read: 'image/png', instance_write: nil)
-        converter = Paperclip::WebpConverter.new(file, { style: :original }, attachment)
+        allow(attachment).to receive(:instance_read).with(:file_name).and_return('photo.png')
+        converter = Paperclip::WebpConverter.new(file, described_class::IMAGE_STYLES[:original].merge(style: :original), attachment)
         # Which images get larger depends on the version of libvips
         larger = Tempfile.new(['larger', '.webp']).tap { |webp| webp.write('0' * (file.size + 1)) && webp.flush }
         allow(converter).to receive(:encode).and_return(larger)
 
-        expect(converter.make).to eq file
+        expect(File.extname(converter.make.path)).to eq '.png'
         expect(attachment).to_not have_received(:instance_write)
       end
     end
@@ -189,12 +190,36 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
   end
 
+  describe '変換にかかる時間を抑える' do
+    before { allow(Vips::Operation).to receive(:call).and_call_original }
+
+    def have_written_png
+      have_received(:call).with(match(/pngsave|SavePng/i), any_args)
+    end
+
+    context 'PNG を添付したとき' do
+      it '途中の PNG を書き出さない' do
+        Fabricate(:media_attachment, file: attachment_fixture('photo.png'))
+
+        expect(Vips::Operation).to_not have_written_png
+      end
+    end
+
+    context 'WebUI が変換した可逆 WebP を添付したとき' do
+      it '途中の PNG を書き出さない' do
+        Fabricate(:media_attachment, file: lossless_webp('photo.png'))
+
+        expect(Vips::Operation).to_not have_written_png
+      end
+    end
+  end
+
   describe '変換中のメモリ使用量を抑える' do
     context '複数の PNG が同時に添付されたとき' do
       it '1 枚ずつ変換する' do
         file = attachment_fixture('photo.png')
         attachment = instance_double(Paperclip::Attachment, instance: described_class.new, instance_read: 'image/png', instance_write: nil)
-        converter = Paperclip::WebpConverter.new(file, { style: :original }, attachment)
+        converter = Paperclip::WebpConverter.new(file, described_class::IMAGE_STYLES[:original].merge(style: :original), attachment)
 
         thread = Paperclip::WebpConverter::LOCK.synchronize do
           Thread.new { converter.make }.tap { |waiting| expect(waiting.join(1)).to be_nil }
