@@ -166,12 +166,16 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'WebP にすると大きくなる PNG を添付したとき' do
-      let(:media) { Fabricate(:media_attachment, file: generated_png(8, 8)) }
-
       it '小さい PNG のほうを残す' do
-        expect(media).to have_attributes(file_content_type: 'image/png', file_file_name: end_with('.png'))
-        expect(FastImage.type(media.file.path(:original))).to eq :png
-        expect(FastImage.type(media.file.path(:small))).to eq :png
+        file = attachment_fixture('photo.png')
+        attachment = instance_double(Paperclip::Attachment, instance: described_class.new, instance_read: 'image/png', instance_write: nil)
+        converter = Paperclip::WebpConverter.new(file, { style: :original }, attachment)
+        # Which images get larger depends on the version of libvips
+        larger = Tempfile.new(['larger', '.webp']).tap { |webp| webp.write('0' * (file.size + 1)) && webp.flush }
+        allow(converter).to receive(:encode).and_return(larger)
+
+        expect(converter.make).to eq file
+        expect(attachment).to_not have_received(:instance_write)
       end
     end
 
