@@ -2,8 +2,8 @@
 
 module Paperclip
   # Saves PNG and lossless WebP files attached to posts as WebP.
-  # LazyThumbnail would save WebP at a low quality, and converting its output would
-  # write an extra PNG, so this encodes the image directly after resizing it.
+  # Converting the output of LazyThumbnail would write an extra PNG, so this encodes
+  # the image directly after resizing it.
   class WebpConverter < Paperclip::LazyThumbnail
     # Lossless wins on flat illustrations and text, where lossy artifacts are also easy to notice.
     # Effort 0 can make flat illustrations several times larger than the PNG.
