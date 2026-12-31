@@ -126,19 +126,42 @@ RSpec.describe MediaAttachment, :attachment_processing do
     end
 
     context 'リモートの投稿に PNG が添付されているとき' do
-      let(:media) { described_class.create!(account: Fabricate(:account), remote_url: 'https://example.com/photo.png') }
+      let(:media) { remote_media(attachment_fixture('photo.png').read) }
 
-      before do
-        stub_request(:get, 'https://example.com/photo.png')
-          .to_return(status: 200, headers: { 'Content-Type' => 'image/png' }, body: attachment_fixture('photo.png').read)
+      it 'WebP として保存する' do
+        expect(media).to have_attributes(file_content_type: 'image/webp', file_file_name: end_with('.webp'))
+        expect(FastImage.type(media.file.path(:original))).to eq :webp
+        expect(FastImage.type(media.file.path(:small))).to eq :webp
       end
+    end
+
+    context 'リモートの投稿に FullHD より大きい PNG が添付されているとき' do
+      let(:media) { remote_media(generated_png(1921, 1080).read) }
 
       it '変換せず PNG のまま保存する' do
-        media.download_file!
-        media.save!
-
         expect(media.file_content_type).to eq 'image/png'
         expect(FastImage.type(media.file.path(:original))).to eq :png
+      end
+    end
+
+    context 'リモートの投稿にアニメーション PNG が添付されているとき' do
+      let(:body) do
+        # An animated PNG has an `acTL` chunk between `IHDR`, which ends at byte 33, and `IDAT`
+        control = "acTL#{[1, 0].pack('N2')}"
+        attachment_fixture('photo.png').read.b.insert(33, [8].pack('N') + control + [Zlib.crc32(control)].pack('N'))
+      end
+      let(:media) { remote_media(body) }
+
+      it '動きを失わないよう PNG のまま保存する' do
+        expect(media.file_content_type).to eq 'image/png'
+        expect(File.binread(media.file.path(:original))).to eq body
+      end
+
+      it '変換を検討できるよう、コマ数とサイズをログに残す' do
+        allow(Rails.logger).to receive(:info).and_call_original
+        media
+
+        expect(Rails.logger).to have_received(:info).with("Animated PNG not converted to WebP: frames=1 bytes=#{body.bytesize}").once
       end
     end
 
@@ -170,7 +193,7 @@ RSpec.describe MediaAttachment, :attachment_processing do
     context '複数の PNG が同時に添付されたとき' do
       it '1 枚ずつ変換する' do
         file = attachment_fixture('photo.png')
-        attachment = instance_double(Paperclip::Attachment, instance_read: 'image/png', instance_write: nil)
+        attachment = instance_double(Paperclip::Attachment, instance: described_class.new, instance_read: 'image/png', instance_write: nil)
         converter = Paperclip::WebpConverter.new(file, { style: :original }, attachment)
 
         thread = Paperclip::WebpConverter::LOCK.synchronize do
@@ -179,6 +202,17 @@ RSpec.describe MediaAttachment, :attachment_processing do
 
         expect(File.extname(thread.value.path)).to eq '.webp'
       end
+    end
+  end
+
+  # The processors depend on `remote_url`, so it has to be set before the file as in production.
+  def remote_media(body)
+    stub_request(:get, 'https://example.com/photo.png')
+      .to_return(status: 200, headers: { 'Content-Type' => 'image/png' }, body: body)
+
+    described_class.create!(account: Fabricate(:account), remote_url: 'https://example.com/photo.png').tap do |media|
+      media.download_file!
+      media.save!
     end
   end
 

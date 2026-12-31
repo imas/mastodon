@@ -9,7 +9,7 @@ About what is Mastodon, see [tootsuite/mastodon](https://github.com/tootsuite/ma
 
 ## 主な独自機能
 
-- 投稿に添付された PNG を WebP に変換して保存（可逆と非可逆のうち小さいほう）
+- 投稿に添付された PNG（リモートの投稿も含む）を WebP に変換して保存（可逆と非可逆のうち小さいほう）
 - 未収載タグ付き投稿のタグ TL への表示
 - お気に入りタグ機能
 - 環境変数をAWSのパラメータストアから展開できる
