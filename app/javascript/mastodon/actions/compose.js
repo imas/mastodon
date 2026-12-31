@@ -349,10 +349,12 @@ export function uploadCompose(files) {
 
     dispatch(uploadComposeRequest());
 
+    let previousUpload = Promise.resolve();
+
     for (const [i, file] of Array.from(files).entries()) {
       if (media.size + i > (maxMediaAttachments - 1)) break;
 
-      convertPngToLosslessWebp(file).then(convertedFile => {
+      const upload = convertPngToLosslessWebp(file).then(convertedFile => {
         total += convertedFile.size - file.size;
 
         const data = new FormData();
@@ -364,7 +366,11 @@ export function uploadCompose(files) {
             dispatch(uploadComposeProgress(progress.reduce((a, v) => a + v, 0), total));
           },
         });
-      }).then(({ status, data }) => {
+      });
+
+      // Files are uploaded in parallel and larger ones take longer to convert,
+      // so wait for the previous ones to attach them in the order they were selected.
+      previousUpload = Promise.allSettled([upload, previousUpload]).then(() => upload).then(({ status, data }) => {
         // If server-side processing of the media attachment has not completed yet,
         // poll the server until it is, before showing the media attachment as uploaded
 
