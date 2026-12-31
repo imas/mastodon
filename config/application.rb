@@ -96,6 +96,8 @@ module Mastodon
       ::REDIS_CONFIGURATION = Mastodon::RedisConfiguration.new
 
       require_relative '../lib/paperclip/vips_lazy_thumbnail'
+      require_relative '../lib/paperclip/webp_converter'
+      require_relative '../lib/paperclip/lossless_webp_decoder'
     end
 
     config.x.cache_buster = config_for(:cache_buster)

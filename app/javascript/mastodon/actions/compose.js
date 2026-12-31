@@ -8,6 +8,7 @@ import { browserHistory } from '@/mastodon/components/router';
 import { countableText } from '@/mastodon/features/compose/util/counter';
 import { tagHistory } from '@/mastodon/settings';
 import { emojiMartSearch } from '@/mastodon/features/emoji/picker';
+import { convertPngToLosslessWebp } from '@/mastodon/utils/lossless_webp';
 
 import { showAlert, showAlertForError } from './alerts';
 import { isStandaloneComposePath } from './compose_path';
@@ -335,7 +336,7 @@ export function uploadCompose(files) {
 
     const filesArray = Array.from(files);
     const progress = new Array(files.length).fill(0);
-    const total = filesArray.reduce((a, v) => a + v.size, 0);
+    let total = filesArray.reduce((a, v) => a + v.size, 0);
 
     if (files.length + media.size + pending > maxMediaAttachments
       || filesArray.some(file => (
@@ -348,18 +349,28 @@ export function uploadCompose(files) {
 
     dispatch(uploadComposeRequest());
 
+    let previousUpload = Promise.resolve();
+
     for (const [i, file] of Array.from(files).entries()) {
       if (media.size + i > (maxMediaAttachments - 1)) break;
 
-      const data = new FormData();
-      data.append('file', file);
+      const upload = convertPngToLosslessWebp(file).then(convertedFile => {
+        total += convertedFile.size - file.size;
 
-      api().post('/api/v2/media', data, {
-        onUploadProgress: function({ loaded }){
-          progress[i] = loaded;
-          dispatch(uploadComposeProgress(progress.reduce((a, v) => a + v, 0), total));
-        },
-      }).then(({ status, data }) => {
+        const data = new FormData();
+        data.append('file', convertedFile);
+
+        return api().post('/api/v2/media', data, {
+          onUploadProgress: function({ loaded }){
+            progress[i] = loaded;
+            dispatch(uploadComposeProgress(progress.reduce((a, v) => a + v, 0), total));
+          },
+        });
+      });
+
+      // Files are uploaded in parallel and larger ones take longer to convert,
+      // so wait for the previous ones to attach them in the order they were selected.
+      previousUpload = Promise.allSettled([upload, previousUpload]).then(() => upload).then(({ status, data }) => {
         // If server-side processing of the media attachment has not completed yet,
         // poll the server until it is, before showing the media attachment as uploaded
 
